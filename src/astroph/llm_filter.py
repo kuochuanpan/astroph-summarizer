@@ -4,6 +4,8 @@ LLM-based paper filtering service using pydantic_ai.
 
 from typing import Literal
 from pydantic_ai import Agent
+from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.providers.ollama import OllamaProvider
 from .models import Paper, FilteredPaper, UserQuery
 
 
@@ -14,6 +16,7 @@ class LLMFilter:
         self,
         llm_provider: Literal["openai", "ollama"] = "openai",
         model_name: str = "gpt-4o-mini",
+        ollama_base_url: str = "http://localhost:11434/v1",
     ):
         """
         Initialize the LLM filter.
@@ -21,20 +24,27 @@ class LLMFilter:
         Args:
             llm_provider: Which LLM service to use ("openai" or "ollama").
             model_name: Name of the model to use.
+            ollama_base_url: Base URL for Ollama API (with /v1 suffix).
         """
         self.llm_provider = llm_provider
         self.model_name = model_name
 
-        # In pydantic-ai 1.x, use string-based model names in format "provider:model"
+        # Configure the model based on provider
         if llm_provider == "openai":
             model_str = f"openai:{model_name}"
+            model = model_str
         elif llm_provider == "ollama":
-            model_str = f"ollama:{model_name}"
+            # For Ollama, use OpenAIChatModel with OllamaProvider
+            ollama_provider = OllamaProvider(base_url=ollama_base_url)
+            model = OpenAIChatModel(
+                model_name=model_name,
+                provider=ollama_provider,
+            )
         else:
             raise ValueError(f"Unknown LLM provider: {llm_provider}")
 
         self.agent = Agent(
-            model=model_str,
+            model=model,
             output_type=list[FilteredPaper],
             system_prompt=(
                 "You are an expert astrophysics researcher. Your task is to analyze "

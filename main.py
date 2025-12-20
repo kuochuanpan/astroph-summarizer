@@ -82,6 +82,7 @@ def main():
         llm_model=config.llm_model,
         slack_token=config.slack_token,
         slack_channel=config.slack_channel,
+        ollama_base_url=config.ollama_base_url,
     )
 
     if args.load_index:
