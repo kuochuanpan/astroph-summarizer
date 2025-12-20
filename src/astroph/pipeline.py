@@ -21,6 +21,7 @@ class PaperPipeline:
         llm_model: str = "gpt-4o-mini",
         slack_token: Optional[str] = None,
         slack_channel: Optional[str] = None,
+        ollama_base_url: str = "http://localhost:11434/v1",
     ):
         """
         Initialize the pipeline with all components.
@@ -32,6 +33,7 @@ class PaperPipeline:
             llm_model: Model name for LLM.
             slack_token: Slack bot token (optional).
             slack_channel: Slack channel ID (optional).
+            ollama_base_url: Base URL for Ollama API (with /v1 suffix).
         """
         self.scraper = ArxivScraper()
         self.embedding_service = EmbeddingService(
@@ -41,6 +43,7 @@ class PaperPipeline:
         self.llm_filter = LLMFilter(
             llm_provider=llm_provider,
             model_name=llm_model,
+            ollama_base_url=ollama_base_url,
         )
         self.slack_notifier = SlackNotifier(
             token=slack_token,
